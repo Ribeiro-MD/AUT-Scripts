@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contador de F5</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg: #1a0016; --card: #2b1025; --border: #4a2040; --muted: #d9bfd0; --accent: #a8456a; --soft: #d9a0b4; --ring: #c9779a }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--bg); color: #fff; font: 16px/1.5 "Open Sans", "Noto Sans", sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: clamp(32px, 10vh, 96px) 20px 48px }
+  #total { margin: 0; font-size: clamp(64px, 20vw, 144px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums }
+  #legenda { margin: 12px 0 40px; color: var(--muted) }
+  table { width: 100%; border-collapse: collapse }
+  th { color: var(--muted); font-size: 14px; font-weight: 400; text-align: left }
+  th, td { padding: 12px 0; border-bottom: 1px solid var(--border) }
+  td:first-child { overflow-wrap: anywhere }
+  th:not(:first-child), td:not(:first-child) { padding-left: 16px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+  td:last-child { color: var(--muted); font-size: 14px }
+  form { display: grid; gap: 12px }
+  input, button { min-height: 44px; padding: 8px 14px; border-radius: 10px; font: inherit }
+  input { width: 100%; border: 1px solid var(--border); background: var(--card); color: #fff }
+  button { justify-self: start; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+  #aviso { min-height: 24px; color: var(--soft) }
+</style>
+<main>
+  <form id="entrar" hidden>
+    <label for="chave">Chave</label>
+    <input id="chave" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+  </form>
+  <section id="painel" hidden>
+    <h1 id="total">0</h1>
+    <p id="legenda">F5 feitos em todos os sites</p>
+    <table id="tabela">
+      <thead><tr><th>Site</th><th>F5</th><th>Último</th></tr></thead>
+      <tbody id="sites"></tbody>
+    </table>
+  </section>
+  <p id="aviso" role="status"></p>
+</main>
+<script>
+  const $ = id => document.getElementById(id)
+  const numero = n => n.toLocaleString('pt-PT', { useGrouping: 'always' })
+  const data = ms => new Date(ms).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
+  function pedirChave(aviso = '') {
+    $('painel').hidden = true
+    $('entrar').hidden = false
+    $('aviso').textContent = aviso
+    $('chave').focus()
+  }
+
+  async function atualizar() {
+    const chave = localStorage.chave
+    if (!chave) return pedirChave()
+    try {
+      const r = await fetch('/api/f5', { headers: { Authorization: `Bearer ${chave}` } })
+      if (r.status === 401) {
+        delete localStorage.chave
+        return pedirChave('Essa chave não está certa.')
+      }
+      if (!r.ok) throw new Error(r.status)
+      const { total, sites } = await r.json()
+      $('total').textContent = numero(total)
+      $('sites').replaceChildren(...sites.map(s => {
+        const linha = document.createElement('tr')
+        for (const texto of [s.site, numero(s.total), data(s.ultima)]) linha.insertCell().textContent = texto
+        return linha
+      }))
+      $('tabela').hidden = !sites.length
+      $('aviso').textContent = sites.length ? '' : 'Ainda não há F5 contados. Corre um dos scripts.'
+      $('entrar').hidden = true
+      $('painel').hidden = false
+    } catch {
+      $('aviso').textContent = 'Não consegui ler o contador. Volto a tentar daqui a 30 segundos.'
+    }
+  }
+
+  $('entrar').onsubmit = e => {
+    e.preventDefault()
+    localStorage.chave = $('chave').value.trim()
+    $('chave').value = ''
+    atualizar()
+  }
+  document.onvisibilitychange = () => { if (!document.hidden && localStorage.chave) atualizar() }
+  setInterval(() => { if (!document.hidden && localStorage.chave) atualizar() }, 30000)
+  atualizar()
+</script>
+</html>
