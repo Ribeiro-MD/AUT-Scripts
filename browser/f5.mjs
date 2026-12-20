@@ -3,6 +3,7 @@
 // Uso: f5.mjs <url> [segundos=30]
 import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
+import { criarContador } from './contador.mjs'
 
 const [url, seg = '30'] = process.argv.slice(2)
 const espera = Number(seg)
@@ -20,11 +21,15 @@ const chrome = spawn('chromium', [
   url,
 ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
+const contador = criarContador(url)
 const sair = () => chrome.kill() // o script termina quando o Chromium fechar
 process.on('SIGINT', sair)
 process.on('SIGTERM', sair)
 chrome.on('error', e => { console.error(e.message); process.exit(1) })
-chrome.on('exit', () => process.exit())
+chrome.on('exit', async () => {
+  await contador.fechar()
+  process.exit()
+})
 
 const porta = await new Promise(ok => {
   let log = ''
@@ -35,6 +40,7 @@ const porta = await new Promise(ok => {
   })
 })
 
+let id = 0
 let aba
 while (!aba) {
   const abas = await (await fetch(`http://127.0.0.1:${porta}/json`)).json()
@@ -46,9 +52,9 @@ const ws = new WebSocket(aba.webSocketDebuggerUrl)
 await new Promise((ok, erro) => { ws.onopen = ok; ws.onerror = erro })
 ws.onclose = sair
 
-let n = 0
 console.log(`A recarregar ${url} a cada ${espera}s (Ctrl+C para parar)`)
 setInterval(() => {
-  ws.send(JSON.stringify({ id: ++n, method: 'Page.reload' }))
-  console.log(`${new Date().toLocaleTimeString('pt-PT')}  F5 nº ${n}`)
+  if (ws.readyState !== WebSocket.OPEN) return
+  ws.send(JSON.stringify({ id: ++id, method: 'Page.reload' }))
+  console.log(`${new Date().toLocaleTimeString('pt-PT')}  F5 nº ${contador.mais()}`)
 }, espera * 1000)
