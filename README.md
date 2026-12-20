@@ -1,0 +1,28 @@
+# Scripts
+
+Scripts pequenos de automação, uma pasta por tipo.
+
+| Pasta | Script | O que faz |
+|---|---|---|
+| [`twitter`](twitter) | `RemoveBookmarks.js` | Remove os itens guardados do X |
+| | `UndoAllReposts.js` | Desfaz os reposts |
+| | `UnfollowAll.js` | Deixa de seguir as contas |
+| [`whatsapp`](whatsapp) | `ApagarMensagensGrupo.js` | Apaga para todos as mensagens de um grupo em que és administrador |
+| [`browser`](browser) | `f5.mjs` | Recarrega uma página em ciclo no Chromium |
+| | `f5-firefox.mjs` | O mesmo no Firefox |
+
+## Como usar
+
+**twitter**: ver o [README da pasta](twitter/README.md).
+
+**whatsapp**: abre o grupo no WhatsApp Web, carrega em `F12`, cola o script na consola e dá Enter.
+Começa logo a apagar, e não dá para desfazer. Para parar, escreve `pararWA = true`.
+
+**browser** (precisa do Node 22 ou mais recente):
+
+```bash
+browser/f5.mjs <url> [segundos]
+browser/f5-firefox.mjs <url> [segundos]
+```
+
+Sem segundos, recarrega a cada 30. Para parar, Ctrl+C.
