@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { criarContador } from './contador.mjs'
 
 const [url, seg = '30'] = process.argv.slice(2)
 const espera = Number(seg)
@@ -23,11 +24,15 @@ const firefox = spawn('firefox', [
   ...(process.env.HEADLESS ? ['--headless'] : []),
 ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
+const contador = criarContador(url)
 const sair = () => firefox.kill() // o script termina quando o Firefox fechar
 process.on('SIGINT', sair)
 process.on('SIGTERM', sair)
 firefox.on('error', e => { console.error(e.message); process.exit(1) })
-firefox.on('exit', () => process.exit())
+firefox.on('exit', async () => {
+  await contador.fechar()
+  process.exit()
+})
 
 const endereco = await new Promise(ok => {
   let log = ''
@@ -58,12 +63,12 @@ await enviar('session.new', { capabilities: {} })
 const { contexts: [{ context }] } = await enviar('browsingContext.getTree', {})
 await enviar('browsingContext.navigate', { context, url, wait: 'none' })
 
-let n = 0
 console.log(`A recarregar ${url} a cada ${espera}s (Ctrl+C para parar)`)
 setInterval(async () => {
+  if (ws.readyState !== WebSocket.OPEN) return
   try {
     await enviar('browsingContext.reload', { context, wait: 'none' })
-    console.log(`${new Date().toLocaleTimeString('pt-PT')}  F5 nº ${++n}`)
+    console.log(`${new Date().toLocaleTimeString('pt-PT')}  F5 nº ${contador.mais()}`)
   } catch (e) {
     console.error(e.message)
     sair()
