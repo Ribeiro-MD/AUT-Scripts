@@ -10,23 +10,27 @@ async function autorizado(req, env) {
 }
 
 async function guardar(req, env) {
-  const { sessao, site, total } = await req.json().catch(() => null) ?? {}
+  const { sessao, site, browser = null, total } = await req.json().catch(() => null) ?? {}
   const valido = /^[0-9a-f-]{36}$/.test(sessao) &&
     typeof site === 'string' && /^[a-z0-9.-]{1,253}$/.test(site) &&
+    [null, 'chromium', 'firefox'].includes(browser) &&
     Number.isSafeInteger(total) && total > 0 && total < 1e9
   if (!valido) return json({ erro: 'dados inválidos' }, 400)
 
   // o script manda o total da sessão, por isso repetir um envio não conta a dobrar
   await env.DB.prepare(
-    `INSERT INTO sessoes (id, site, total, ultima) VALUES (?, ?, ?, ?)
+    `INSERT INTO sessoes (id, site, browser, total, ultima) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET total = max(total, excluded.total), ultima = excluded.ultima`
-  ).bind(sessao, site, total, Date.now()).run()
+  ).bind(sessao, site, browser, total, Date.now()).run()
   return json({ ok: true })
 }
 
 async function listar(env) {
   const { results } = await env.DB.prepare(
-    'SELECT site, sum(total) AS total, max(ultima) AS ultima FROM sessoes GROUP BY site ORDER BY total DESC'
+    `SELECT site, sum(total) AS total, max(ultima) AS ultima,
+       total(total) FILTER (WHERE browser = 'chromium') AS chromium,
+       total(total) FILTER (WHERE browser = 'firefox') AS firefox
+     FROM sessoes GROUP BY site ORDER BY sum(total) DESC`
   ).all()
   return json({ total: results.reduce((soma, s) => soma + s.total, 0), sites: results })
 }

@@ -19,6 +19,7 @@
   td:first-child { overflow-wrap: anywhere }
   th:not(:first-child), td:not(:first-child) { padding-left: 16px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
   td:last-child { color: var(--muted); font-size: 14px }
+  td small { display: block; color: var(--muted); font-size: 14px }
   form { display: grid; gap: 12px }
   input, button { min-height: 44px; padding: 8px 14px; border-radius: 10px; font: inherit }
   input { width: 100%; border: 1px solid var(--border); background: var(--card); color: #fff }
@@ -69,6 +70,10 @@
       $('sites').replaceChildren(...sites.map(s => {
         const linha = document.createElement('tr')
         for (const texto of [s.site, numero(s.total), data(s.ultima)]) linha.insertCell().textContent = texto
+        const browsers = document.createElement('small')
+        browsers.textContent = [['Chromium', s.chromium], ['Firefox', s.firefox]]
+          .filter(([, n]) => n).map(([nome, n]) => `${nome} ${numero(n)}`).join(' · ')
+        linha.cells[0].append(browsers)
         return linha
       }))
       $('tabela').hidden = !sites.length

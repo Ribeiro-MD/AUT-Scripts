@@ -24,7 +24,7 @@ const firefox = spawn('firefox', [
   ...(process.env.HEADLESS ? ['--headless'] : []),
 ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
-const contador = criarContador(url)
+const contador = criarContador(url, 'firefox')
 const sair = () => firefox.kill() // o script termina quando o Firefox fechar
 process.on('SIGINT', sair)
 process.on('SIGTERM', sair)

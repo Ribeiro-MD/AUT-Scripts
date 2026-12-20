@@ -21,7 +21,7 @@ const chrome = spawn('chromium', [
   url,
 ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
-const contador = criarContador(url)
+const contador = criarContador(url, 'chromium')
 const sair = () => chrome.kill() // o script termina quando o Chromium fechar
 process.on('SIGINT', sair)
 process.on('SIGTERM', sair)

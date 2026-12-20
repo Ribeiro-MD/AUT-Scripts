@@ -13,7 +13,7 @@ function lerConfig() {
   }
 }
 
-export function criarContador(pagina) {
+export function criarContador(pagina, browser) {
   const config = lerConfig()
   const sessao = randomUUID()
   // só o domínio, nunca o endereço completo
@@ -28,7 +28,7 @@ export function criarContador(pagina) {
       const r = await fetch(`${config.url}/api/f5`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${config.chave}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessao, site, total: agora }),
+        body: JSON.stringify({ sessao, site, browser, total: agora }),
         signal: AbortSignal.timeout(5000),
       })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
