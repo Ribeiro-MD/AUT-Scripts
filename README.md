@@ -10,6 +10,7 @@ Scripts pequenos de automação, uma pasta por tipo.
 | [`whatsapp`](whatsapp) | `ApagarMensagensGrupo.js` | Apaga para todos as mensagens de um grupo em que és administrador |
 | [`browser`](browser) | `f5.mjs` | Recarrega uma página em ciclo no Chromium |
 | | `f5-firefox.mjs` | O mesmo no Firefox |
+| [`contador`](contador) | Worker + D1 | Soma os F5 dos dois scripts por site, numa página com chave |
 
 ## Como usar
 
@@ -26,3 +27,12 @@ browser/f5-firefox.mjs <url> [segundos]
 ```
 
 Sem segundos, recarrega a cada 30. Para parar, Ctrl+C.
+
+**contador**: os scripts de `browser` enviam o total de F5 e o domínio, de minuto a minuto e ao fechar.
+O endereço e a chave ficam em `~/.config/f5/config.json`, fora do repo. Sem esse ficheiro não enviam nada:
+
+```json
+{ "url": "https://contador-f5.devribeiromd.workers.dev", "chave": "..." }
+```
+
+Para publicar alterações: `cd contador && npx wrangler deploy`.
