@@ -11,6 +11,7 @@ Scripts pequenos de automação, uma pasta por tipo.
 | [`browser`](browser) | `f5.mjs` | Recarrega uma página em ciclo no Chromium |
 | | `f5-firefox.mjs` | O mesmo no Firefox |
 | [`contador`](contador) | Worker + D1 | Soma os F5 dos dois scripts por site, numa página com chave |
+| [`portatil`](portatil) | `ventoinha.sh` | Põe a ventoinha no máximo durante 10 segundos (Lenovo IdeaPad/V14) |
 
 ## Como usar
 
@@ -27,6 +28,8 @@ browser/f5-firefox.mjs <url> [segundos]
 ```
 
 Sem segundos, recarrega a cada 30. Para parar, Ctrl+C.
+
+**portatil**: `portatil/ventoinha.sh [segundos]`. Pede a password do sudo.
 
 **contador**: os scripts de `browser` enviam o total de F5 e o domínio, de minuto a minuto e ao fechar.
 O endereço e a chave ficam em `~/.config/f5/config.json`, fora do repo. Sem esse ficheiro não enviam nada:
