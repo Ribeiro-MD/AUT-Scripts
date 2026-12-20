@@ -3,5 +3,5 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "site", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "contador-f5", "database_id": "local" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "contador-f5", "database_id": "ac476a1c-9de1-47f7-81a9-01f69335f3ad" }]
 }
