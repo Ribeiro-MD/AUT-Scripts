@@ -18,7 +18,7 @@ Scripts pequenos de automação, uma pasta por tipo.
 **whatsapp**: abre o grupo no WhatsApp Web, carrega em `F12`, cola o script na consola e dá Enter.
 Começa logo a apagar, e não dá para desfazer. Para parar, escreve `pararWA = true`.
 
-**browser** (precisa do Node 22 ou mais recente):
+**browser**: correm no terminal, não na consola do browser. Precisam do Node 22 ou mais recente.
 
 ```bash
 browser/f5.mjs <url> [segundos]
